@@ -5,6 +5,7 @@ import Footer from "./components/Footer"
 import Chatbot from "./Chatbot"
 import PhotoBand from "./components/PhotoBand"
 import PageBackdrop from "./components/PageBackdrop"
+import CourseFinder from "./components/CourseFinder"
 import Icon from "./components/Icon"
 import { courses, categories, categoryCounts } from "./data/courses"
 import { merch, formatPricePair } from "./data/merch"
@@ -551,6 +552,22 @@ export default function Home() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ================= COURSE FINDER ================= */}
+      <section className="section section-frost-alt">
+        <div className="container">
+          <div style={{ textAlign: "center", maxWidth: 620, margin: "0 auto 40px" }}>
+            <span className="eyebrow" style={{ justifyContent: "center" }}>Course finder · 30 seconds</span>
+            <h2 className="title" style={{ marginTop: 16 }}>
+              Not sure where to <span className="accent">start?</span>
+            </h2>
+            <p className="lead" style={{ marginTop: 12 }}>
+              Answer 3 quick questions and we&apos;ll match you with the right course - then enroll in one tap.
+            </p>
+          </div>
+          <CourseFinder />
         </div>
       </section>
 

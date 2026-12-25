@@ -3,6 +3,7 @@ import { useState } from "react"
 import Icon from "./components/Icon"
 import { org } from "./data/org"
 import { sendAcademyIntake } from "./lib/intakeClient"
+import { askAssistant } from "./lib/aiClient"
 
 const menuOptions = [
   { number: "1", label: "View Courses" },
@@ -58,40 +59,55 @@ export default function Chatbot() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" })
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
+  const [typing, setTyping] = useState(false)
 
-  function sendMessage(text) {
-    const userInput = text || input
-    if (!userInput.trim()) return
+  async function sendMessage(text) {
+    const userInput = (text || input || "").trim()
+    if (!userInput) return
+    setInput("")
+    setMessages((prev) => [...prev, { role: "user", content: userInput }])
 
-    if (userInput === "8" || userInput.toLowerCase().includes("send") || userInput.toLowerCase().includes("message")) {
+    const lower = userInput.toLowerCase()
+
+    // Message form is always handled locally (instant, no AI needed).
+    if (userInput === "8" || lower.includes("send") || lower.includes("message")) {
       setMessages((prev) => [
         ...prev,
-        { role: "user", content: userInput },
         { role: "assistant", content: "Sure! Fill in the form below and your message will be sent directly to the CHRISCO Youth Aflame team!" },
       ])
       setShowForm(true)
-      setInput("")
       return
     }
 
-    const reply = getReply(userInput)
+    // Menu numbers and greetings stay on the fast local path.
+    const isMenuChoice = /^[1-9]$/.test(userInput)
+    const isGreeting = /\b(hello|hi|hey|hujambo|start|menu)\b/.test(lower)
 
+    if (!isMenuChoice && !isGreeting) {
+      setTyping(true)
+      // Ask the AI route (free provider chain, server-side). Null → fall
+      // back to the keyword menu, so chat works with zero configuration.
+      const history = messages
+        .slice(-8)
+        .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }))
+      const aiReply = await askAssistant([...history, { role: "user", content: userInput.slice(0, 1500) }])
+      setTyping(false)
+      if (aiReply) {
+        setMessages((prev) => [...prev, { role: "assistant", content: aiReply }])
+        return
+      }
+    }
+
+    // Keyword fallback (also the answer when no AI provider is configured).
+    const reply = getReply(userInput)
     if (reply === "SHOW_MENU") {
       setMessages((prev) => [
         ...prev,
-        { role: "user", content: userInput },
         { role: "assistant", content: "Hello! Here's what I can help you with, type a number or click an option:" },
       ])
-      setInput("")
       return
     }
-
-    setMessages((prev) => [
-      ...prev,
-      { role: "user", content: userInput },
-      { role: "assistant", content: reply },
-    ])
-    setInput("")
+    setMessages((prev) => [...prev, { role: "assistant", content: reply }])
   }
 
   async function handleSend() {
@@ -206,6 +222,11 @@ export default function Chatbot() {
                 <div className={`msg-bubble ${msg.role === "user" ? "msg-user" : "msg-assistant"}`}>{msg.content}</div>
               </div>
             ))}
+            {typing && (
+              <div style={{ display: "flex", justifyContent: "flex-start" }} aria-label="Assistant is typing" role="status">
+                <div className="msg-bubble msg-assistant" style={{ opacity: 0.75 }}>typing…</div>
+              </div>
+            )}
           </div>
 
           {/* Menu chips */}

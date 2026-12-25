@@ -81,6 +81,25 @@ or straight from the release. Rebuild with `npm run films:texts`, `films:align`,
 `films:render`, `films:verify`, `films:publish` — full notes in
 [docs/COURSE-FILMS.md](./docs/COURSE-FILMS.md).
 
+## 🤖 AI Assistant & Course Finder (free only)
+
+The floating chatbot answers free-text questions through **`POST /api/chat`**, which walks a
+**$0 provider chain** — no paid tokens, no credit card:
+
+1. **Ollama** (a model you download from Hugging Face / ollama.com — works offline)
+2. **Groq** free tier · 3. **Google AI Studio** free tier · 4. **OpenRouter** `:free` models
+
+Set one (or more) of `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `OLLAMA_URL`
+(server-side only, never `NEXT_PUBLIC_`), or pin/disable with `AI_PROVIDER=groq|gemini|…|off`.
+The system prompt is generated from `app/data/courses.js`, replies are capped at 600 chars,
+requests are rate-limited to 15/min per IP — and with **no key at all** the route returns
+`fallback: true` instantly, so the chatbot's keyword menu takes over and the site never breaks.
+Details and download commands: [FREE-AI-MODELS.md](./FREE-AI-MODELS.md).
+
+The home page also has a **Course Finder**: a 3-question quiz (`app/lib/courseFinder.js`)
+that scores all 19 courses and returns the top 3 with reasons and enroll CTAs — pure logic,
+no AI, no cost.
+
 ## 🧪 Tests
 
 ```bash
