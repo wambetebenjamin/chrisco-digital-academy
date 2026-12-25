@@ -58,3 +58,8 @@ __pycache__/
 
 # media staging for release publishing (large binaries, never in history)
 /media/
+
+# AI model weights (1.6-19 GB — downloaded by scripts/fetch-models.sh, never committed;
+# GitHub hard-rejects files over 100 MB)
+/models/*
+!/models/README.md
